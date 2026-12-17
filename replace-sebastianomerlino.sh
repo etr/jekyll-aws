@@ -107,7 +107,12 @@ if [ "$EXECUTE" -ne 1 ]; then
   echo; echo "Dry run only. Re-run with --execute (and GITHUB_TOKEN/GITHUB_SECRET set) to proceed."
   exit 0
 fi
-[ -n "${GITHUB_TOKEN:-}" ] || die "GITHUB_TOKEN env required for --execute"
+if [ -z "${GITHUB_TOKEN:-}" ]; then
+  GITHUB_TOKEN=$(aws ssm get-parameter --name /jekyll-aws/github-token \
+    --with-decryption --query Parameter.Value --output text \
+    --region "$REGION" 2>/dev/null) || die "GITHUB_TOKEN env or SSM /jekyll-aws/github-token required"
+  echo "GitHub token loaded from SSM Parameter Store."
+fi
 [ -n "${GITHUB_SECRET:-}" ] || die "GITHUB_SECRET env required for --execute"
 printf '\nType REPLACE to destroy and recreate %s infrastructure: ' "$DOMAIN"
 read -r CONFIRM
