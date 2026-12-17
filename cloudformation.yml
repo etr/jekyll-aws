@@ -371,7 +371,11 @@ Resources:
           phases:
             install:
               runtime-versions:
-                ruby: 3.2
+                # Exact patch pin required: with `ruby: 3.2`, CodeBuild runs
+                # `rbenv install 3.2` (installs newest 3.2.x, e.g. 3.2.11)
+                # then `rbenv global 3.2`, which fails ("version `3.2' not
+                # installed") because rbenv registers the exact patch version.
+                ruby: 3.2.11
               commands:
                 - apt update
                 - apt install -y imagemagick
